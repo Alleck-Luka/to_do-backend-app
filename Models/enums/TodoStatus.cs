@@ -1,4 +1,4 @@
-namespace desafio_tecnico_tclsemp.Models;
+namespace desafio_tecnico_todo.Models;
 
 public enum TodoStatus
 {
