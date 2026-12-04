@@ -18,9 +18,14 @@ public class TodoController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Get()
+    public async Task<IActionResult> Get(int id)
     {
-        return Ok();
+        Todo? todo = await _context.Todos.FindAsync(id);
+        if (todo == null)
+        {
+            return NotFound();
+        }
+        return Ok(ToResponse(todo));
     }
 
     [HttpGet]
@@ -42,6 +47,38 @@ public class TodoController : ControllerBase
         _context.Todos.Add(todo);
         await _context.SaveChangesAsync();
         return CreatedAtAction(nameof(Get), new {id = todo.Id}, ToResponse(todo));
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, TodoRequestDto todoDto)
+    {
+        Todo? todo = await _context.Todos.FindAsync(id);
+        if (todo == null)
+        {
+            return NotFound();
+        }
+        todo.Title = todoDto.Title;
+        todo.Description = todoDto.Description;
+        if (Enum.TryParse<TodoStatus>(todoDto.Status, out var status))
+        {
+            todo.Status = status;
+        }
+        await _context.SaveChangesAsync();
+        return Ok(ToResponse(todo));
+    }
+
+    [HttpDelete("{id}")]
+
+    public async Task<IActionResult> Delete(int id)
+    {
+        Todo? todo = await _context.Todos.FindAsync(id);
+        if (todo == null)
+        {
+            return NotFound();
+        }
+        _context.Remove(todo);
+        await _context.SaveChangesAsync();
+        return Ok(ToResponse(todo));
     }
 
     private TodoResponseDto ToResponse(Todo todo)
