@@ -7,6 +7,13 @@ public record TodoCreateDto(
 );
 
 public record TodoUpdateDto(
+    string Title,
+    string Description,
+    string Status
+);
+
+
+public record TodoPatchDto(
     string? Title,
     string? Description,
     string? Status

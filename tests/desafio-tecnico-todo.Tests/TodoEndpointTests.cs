@@ -209,7 +209,7 @@ public class TodoEndpointTests : IClassFixture<TodoApplicationFactory>
     {
         // Arrange
         await StandardDatabaseSeed();
-        var newTodo = new TodoUpdateDto(Description: null, Title: null, Status: TodoStatus.Completed.ToString());
+        var newTodo = new TodoPatchDto(Description: null, Title: null, Status: TodoStatus.Completed.ToString());
 
         // Act
         var response = await _client.PatchAsJsonAsync("/todo/1", newTodo);

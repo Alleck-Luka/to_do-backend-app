@@ -57,18 +57,20 @@ public class TodoController : ControllerBase
         {
             return NotFound();
         }
-        todo.Title = todoDto.Title ?? todo.Title;
-        todo.Description = todoDto.Description ?? null;
-        if (Enum.TryParse<TodoStatus>(todoDto.Status, out var status))
+        todo.Title = todoDto.Title;
+        todo.Description = todoDto.Description;
+        if (!Enum.TryParse<TodoStatus>(todoDto.Status, true, out var status) || !Enum.IsDefined(status))
         {
-            todo.Status = status;
+            return BadRequest("Invalid status.");
         }
+        todo.Status = status;
+
         await _context.SaveChangesAsync();
         return Ok(ToResponse(todo));
     }
 
     [HttpPatch("{id}")]
-    public async Task<IActionResult> PatchTodo(int id, TodoUpdateDto todoDto)
+    public async Task<IActionResult> PatchTodo(int id, TodoPatchDto todoDto)
     {
         Todo? todo = await _context.Todos.FindAsync(id);
         if (todo == null)
