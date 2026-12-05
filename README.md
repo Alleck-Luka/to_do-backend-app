@@ -62,7 +62,9 @@ dotnet run --project src/desafio-tecnico-todo
 
 Com a aplicação em execução, acesse:
 
-**http://localhost:\<PORTA>/swagger**
+```
+http://localhost:<PORTA>/swagger
+```
 
 A porta pode ser consultada na saída do terminal após iniciar a aplicação.
 
