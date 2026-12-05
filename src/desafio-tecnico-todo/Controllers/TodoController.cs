@@ -36,7 +36,7 @@ public class TodoController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<Todo>> Post(TodoRequestDto todoDto)
+    public async Task<ActionResult<Todo>> Post(TodoCreateDto todoDto)
     {
         Todo todo = new Todo
         {
@@ -46,19 +46,19 @@ public class TodoController : ControllerBase
         };
         _context.Todos.Add(todo);
         await _context.SaveChangesAsync();
-        return CreatedAtAction(nameof(Get), new {id = todo.Id}, ToResponse(todo));
+        return CreatedAtAction(nameof(Get), new { id = todo.Id }, ToResponse(todo));
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, TodoRequestDto todoDto)
+    public async Task<IActionResult> Update(int id, TodoUpdateDto todoDto)
     {
         Todo? todo = await _context.Todos.FindAsync(id);
         if (todo == null)
         {
             return NotFound();
         }
-        todo.Title = todoDto.Title;
-        todo.Description = todoDto.Description;
+        todo.Title = todoDto.Title ?? todo.Title;
+        todo.Description = todoDto.Description ?? null;
         if (Enum.TryParse<TodoStatus>(todoDto.Status, out var status))
         {
             todo.Status = status;
@@ -67,8 +67,26 @@ public class TodoController : ControllerBase
         return Ok(ToResponse(todo));
     }
 
-    [HttpDelete("{id}")]
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> PatchTodo(int id, TodoUpdateDto todoDto)
+    {
+        Todo? todo = await _context.Todos.FindAsync(id);
+        if (todo == null)
+        {
+            return NotFound();
+        }
+        todo.Title = todoDto.Title ?? todo.Title;
+        todo.Description = todoDto.Description ?? todo.Description;
+        if (!Enum.TryParse<TodoStatus>(todoDto.Status, true, out var status) || !Enum.IsDefined(status))
+        {
+            return BadRequest("Invalid status.");
+        }
+        todo.Status = status;
+        await _context.SaveChangesAsync();
+        return Ok(ToResponse(todo));
+    }
 
+    [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
         Todo? todo = await _context.Todos.FindAsync(id);
@@ -78,7 +96,7 @@ public class TodoController : ControllerBase
         }
         _context.Remove(todo);
         await _context.SaveChangesAsync();
-        return Ok(ToResponse(todo));
+        return NoContent();
     }
 
     private TodoResponseDto ToResponse(Todo todo)
