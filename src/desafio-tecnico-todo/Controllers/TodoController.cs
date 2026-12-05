@@ -79,13 +79,18 @@ public class TodoController : ControllerBase
         }
         todo.Title = todoDto.Title ?? todo.Title;
         todo.Description = todoDto.Description ?? todo.Description;
-        if (!Enum.TryParse<TodoStatus>(todoDto.Status, true, out var status) || !Enum.IsDefined(status))
+        if (todoDto.Status != null)
         {
-            return BadRequest("Invalid status.");
+            if (!Enum.TryParse<TodoStatus>(todoDto.Status, true, out var status) || !Enum.IsDefined(status))
+            {
+                return BadRequest("Invalid status.");
+            }
+            todo.Status = status;
         }
-        todo.Status = status;
+
         await _context.SaveChangesAsync();
         return Ok(ToResponse(todo));
+
     }
 
     [HttpDelete("{id}")]
