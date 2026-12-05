@@ -36,8 +36,8 @@ Git.
 #### 1. Clonar o repositório
 
 ```
-git clone <URL_DO_REPOSITORIO>
-cd <NOME_DO_REPOSITORIO>
+git clone https://github.com/Alleck-Luka/to_do-backend-app.git
+cd to_do-backend-app
 ```
 
 #### 2. Restaurar as dependências
